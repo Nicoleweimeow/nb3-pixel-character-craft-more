@@ -1,12 +1,12 @@
 # 🎨 Nano Banana 3 Pixel Character Craft **V2** (`nb3-pixel-character-craft`)
 
-> **V2 (`v2.0.0`) — Now Supporting 3 Camera Perspectives: Isometric 8-Dir (`iso8`) · Top-Down 4-Dir (`topdown4`) · 🆕 2D Side-Scroller Chibi (`side2`, MapleStory Style)!**  
+> **V2 (`v2.0.1`) — Now Supporting 3 Camera Perspectives: Isometric 8-Dir (`iso8`) · Top-Down 4-Dir (`topdown4`) · 🆕 2D Side-Scroller Chibi (`side2`, MapleStory Style)!**  
 > **Pick a Studio Style Starter → Restyle into Your Character in Nano Banana 3 → Stamp onto 100% Clean-Room CC0 2-Bone IK Mannequins → Native-Pitch Extract & Auto-Mirror into a Game-Ready Sprite Sheet for Godot 4 / Unity / Phaser 3 / RPG Maker.**  
 > **V2 重磅升级：新增「2D 横版萌系视角（`side2` / 冒险岛风格）」——头身解耦 + 1px 对称轻弹步态 + 原生像素步距自动提取器，只需 1 次 1×4 生图即可自动镜像出左右双向完整行走动画！**
 
 ---
 
-## 🆕 What's New in **V2** (`v2.0.0`)?
+## 🆕 What's New in **V2** (`v2.0.1`)?
 
 1. **🍄 New 3rd Camera Perspective — `side2` 2D Side-Scroller Chibi (`side_chibi_64`, MapleStory Style)**:
    - **Decoupled Head & Body Kinematics**: Cute `24°` 3/4 face (both big glossy eyes clearly visible) paired with a flat `72°` 2D side-scroller body (`pitch = 0`, flat horizontal shoes locked on `y = 58–59`).
@@ -15,8 +15,9 @@
    - **Ultra-Low Cost**: **ONLY 1 NB3 `1×4` call** generates a complete Left + Right cycle (`L` auto-mirrored from `R`!).
 2. **🔬 V2 Native-Pitch Auto-Extractor (`--auto-pitch`)**:
    - Gradient autocorrelation detects NB3's exact rendered virtual-pixel block size automatically (`6.99×` / `7.15×` / `8.39×`, zero doubled outlines!), plus strict per-slot clamping (prevents wide curly hair neighbor bleed), enclosed magenta-hole keying, and outer black/warm outline JPEG despill (**`0.00%` leak**, **`< 1%` head pixel boil**).
-3. **🦴 V5.2 Natural Arm Kinematics + True `59px` `studio_64` Parity + Single-Shot `2×4` (`iso8` / `topdown4`)**:
+3. **🦴 V5.3 Rock-Solid Head + `S / N` Symmetry + True `59px` `studio_64` Parity (`iso8` / `topdown4`)**:
    - Single-shot `4:3 2×4` cards halve generation calls (`5 calls` for full 8-dir `iso8`, `3 calls` for full 4-dir `topdown4`), eliminate `h0/h1` seam drift, keep `studio_64` at full `56–59px` parity with the Style Starters, and fix straight-plank / far-arm kinematics across all 1,152 isometric & top-down frames.
+   - **`v2.0.1` (`V5.3`) Mannequin Upgrade**: Added symmetric `1px` arm-torso & inner-thigh creases on front (`S`) & back (`N`) views, balanced `S / N` stride foreshortening, and eliminated lateral `hip_sway` + oscillating head-lean jitter so **horizontal head & eye wobble is strictly `0.00px`** across all walk & run cycles (while keeping natural `1–2px` vertical stride bounce).
 
 ---
 
@@ -51,7 +52,7 @@ Everything below is **100% clean-room original**, bundled right inside this repo
 
 ## 🦴 2. CC0 Original 8-Direction Isometric 2-Bone IK Mannequins (`iso8`)
 
-All 8 isometric directions (`S, SE, E, NE, N, NW, W, SW`) built with an analytic **V5.2 2-Bone IK gait engine** (Richard Williams Contact / Down / Passing / Up curves, heel-strike/toe-off, gentle 2px bob, relaxed curved-elbow arm swing with continuous far-side arms, 4-tone left/right limb coding so Nano Banana 3 never confuses left vs. right limbs).  
+All 8 isometric directions (`S, SE, E, NE, N, NW, W, SW`) built with an analytic **V5.3 2-Bone IK gait engine** (Richard Williams Contact / Down / Passing / Up curves, heel-strike/toe-off, `0.00px` horizontal head/eye stability with gentle `1–2px` vertical bob, symmetric `1px` `S / N` arm-torso & inner-thigh seams, relaxed curved-elbow arm swing, and 4-tone left/right limb coding so Nano Banana 3 never confuses left vs. right limbs).  
 **Only 5 canonical directions (Gold) need NB3 generation — the 3 mirrored directions (Mint) are generated automatically by `assemble_sheet.py`, saving 37.5% generation cost!**
 
 ![Isometric 8-Direction CC0 Mannequin Walk and Run Compass](./samples/gifs/demo_iso8_compass_walk.gif)

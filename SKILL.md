@@ -15,10 +15,10 @@ description: >-
 
 **Pick a Studio Style Starter → Restyle it into your character in Nano Banana 3 → Stamp onto CC0 `iso8` / `topdown4` / `side2` 2-Bone IK Mannequins → Extract & Auto-Assemble a game-ready sprite sheet.**
 
-- **What's New in V2 (`v2.0.0`)**:
+- **What's New in V2 (`v2.0.1`)**:
   - **🆕 3rd Camera Perspective — `side2` (`side_chibi_64`, MapleStory-Style 2D Side-Scroller Chibi!)**: Decoupled `head_yaw = 24°` (cute 3/4 face showing both glossy eyes) + `body_yaw = 72°` (flat 2D platformer ground, `pitch = 0`), symmetric `1px` UP/DOWN bounce (`180ms/f`), protruding chubby hands on passing frames (`f0/f2`) so long hair & dark clothes never swallow hands, **4 full CC0 cycles (`idle`, `walk`, `run`, `jump`)**, and **ONLY 1 NB3 `1×4` call for complete Left + Right animation!**
   - **🆕 V2 Native-Pitch Auto-Extractor (`--auto-pitch`)**: Gradient-autocorrelation detects NB3's exact rendered virtual-pixel block size automatically + strict per-slot clamping (prevents wide curly hair neighbor bleed) + enclosed magenta-hole cleanup + outer black/warm outline JPEG despill (`0.00%` leak, `0.00px` X-jitter!).
-  - **V5.2 Soft-Spine + Natural Arms + Single-Shot `2×4` (`iso8` / `topdown4`)**: 50% lower generation cost (`5 calls` for full 8-dir `iso8`, `3 calls` for full 4-dir `topdown4`), true `56–59px` `studio_64` scale parity, and relaxed curved-elbow arm kinematics across all 1,152 isometric/top-down frames.
+  - **V5.3 Rock-Solid Head + `S / N` Symmetry + Single-Shot `2×4` (`iso8` / `topdown4`)**: 50% lower generation cost (`5 calls` for full 8-dir `iso8`, `3 calls` for full 4-dir `topdown4`), true `56–59px` `studio_64` scale parity, symmetric `1px` arm-torso & inner-thigh seams on `S / N` views, balanced `S / N` stride foreshortening, and **`0.00px` horizontal head/eye wobble** (natural vertical `1–2px` bob only) across all 1,152 isometric/top-down frames.
 - **3 camera perspectives**: `iso8` (2:1 Isometric 8-dir) · `topdown4` (3/4 Top-Down 4-dir) · **`side2` (2D Side-Scroller 2-dir R/L)**.
 - **5 iconic body archetypes**: `chibi_32` · `cozy_48` · `studio_64` *(Flagship)* · `heroic_128` · **`side_chibi_64` *(V2 2D Side-Scroller)***.
 - **12 bundled Style Starters** (`4 archetypes × 3 styles`: Japanese Urban, Eastern Xianxia, Western Fantasy) + **2 bonus Xianxia `studio_64` starters** in [STARTER_CATALOG.json](./starters/STARTER_CATALOG.json).

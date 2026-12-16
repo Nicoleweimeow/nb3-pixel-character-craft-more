@@ -163,7 +163,7 @@ ARCHETYPES = {
         "leg_ra": 3.9, "leg_rb": 3.3, "ankle_r": 2.7, "foot_r": 3.05, "toe_len": 3.1, "ankle_y0": 3.1,
         "walk_stride": 8.4, "walk_lift": 3.8, "walk_bob": 1.0, "walk_arm_amp": 14.5,
         "walk_foot_x_scale": 0.74,
-        "front_stride_scale": 0.78, "front_lift_scale": 0.80,
+        "front_stride_scale": 0.62, "front_lift_scale": 0.66,
         "run_stride": 10.0, "run_lift": 5.4, "run_bob": 1.05, "run_lean": 13.5, "run_arm_amp": 36.0,
         "idle_stagger": 2.1, "idle_bob": 1.05,
         "crease_dz": 2.5,
@@ -334,6 +334,32 @@ class PixelZCanvas:
             limb_sep = diff_part & (~chest_waist) & (z_nb > self.zbuf + dz_thr)
             crease |= (head_chin | limb_sep)
 
+        # V5.3 S / N Front & Back symmetry fix:
+        # On pure front (S=0) and back (N=4) views, the bright-silver RIGHT arm and bright-silver CHEST
+        # share almost identical Z depth, so depth-only limb_sep merges the right arm into the torso.
+        # Add crisp 1px symmetric arm-torso seams below the shoulder line and a 1px inner thigh seam!
+        if dir_code_num in (0, 4):
+            chest_ys = np.where(self.pbuf == PID_CHEST)[0]
+            if len(chest_ys) > 0:
+                sh_cut = int(chest_ys.min()) + max(1, int(round(2.0 * cfg["cell"] / 64.0)))
+                torso_m = (self.pbuf == PID_CHEST) | (self.pbuf == PID_WAIST)
+                arm_m = (self.pbuf == PID_R_ARM) | (self.pbuf == PID_L_ARM)
+                yy = np.arange(self.h)[:, None]
+                arm_seams = np.zeros((self.h, self.w), dtype=bool)
+                for dx_a in (-1, 1):
+                    nb_arm = np.roll(arm_m, dx_a, axis=1)
+                    nb_cr = np.roll(crease, dx_a, axis=1)
+                    arm_seams |= torso_m & nb_arm & (yy >= sh_cut) & (~crease) & (~nb_cr)
+                crease |= arm_seams
+
+            r_leg_m = (self.pbuf == PID_R_LEG)
+            leg_seams = np.zeros((self.h, self.w), dtype=bool)
+            for dx_l in (-1, 1):
+                nb_r = np.roll(r_leg_m, dx_l, axis=1)
+                nb_cr = np.roll(crease, dx_l, axis=1)
+                leg_seams |= (self.pbuf == PID_L_LEG) & nb_r & (~crease) & (~nb_cr)
+            crease |= leg_seams
+
         # Remove isolated 1px orphan crease specks
         dark_union = outer_ring | crease
         c_nb = np.zeros((self.h, self.w), dtype=int)
@@ -423,6 +449,7 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
     bob = 0.0
     hip_sway = 0.0
     lean_deg = 0.0
+    head_lean_deg = 0.0
     twist_deg = 0.0
     l_leg_fwd = r_leg_fwd = 0.0
     l_foot_lift = r_foot_lift = 0.0
@@ -448,9 +475,10 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
         pl = (f_idx + 4) % 8
         s_r = math.cos(ang)
         bob = cfg["walk_bob"] * WALK_BOB_TABLE[pr]
-        # Subtle weight shift over planted stance leg on Passing frames (p=2 right, p=6 left)
-        hip_sway = -0.55 * (cfg["cell"] / 64.0) * math.sin(ang)
+        # V5.3 Zero lateral hip_sway so head & eyes stay 0.00px rock-steady (no 1px left-right wobble on S/N/SE/E!)
+        hip_sway = 0.0
         lean_deg = 3.2 + 1.0 * math.cos(2.0 * ang)
+        head_lean_deg = 3.2 * 0.45
         twist_deg = 5.5 * s_r
         fs = cfg.get("front_stride_scale", 0.88)
         fl = cfg.get("front_lift_scale", 0.92)
@@ -483,6 +511,7 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
         s_l = math.cos(ang + math.pi)
         bob = 0.35 * (cfg["cell"] / 64.0) - cfg["run_bob"] * math.sin(2.0 * ang)
         lean_deg = cfg["run_lean"] + 2.5 * math.cos(2.0 * ang)
+        head_lean_deg = cfg["run_lean"] * 0.45
         twist_deg = 16.0 * s_r
         fs_r = min(0.84, cfg.get("front_stride_scale", 0.84) + 0.08)
         fl_r = min(0.95, cfg.get("front_lift_scale", 0.95) + 0.08)
@@ -510,7 +539,7 @@ def build_frame(cfg, pitch_sin, kind, f_idx, dir_code_num, yaw_deg):
         p = rot_y_local(pt[0], pt[1], pt[2], piv[0], piv[1], piv[2], twist_deg) if apply_twist else pt
         return rot_x_local(p[0], p[1], p[2], piv[0], piv[1], piv[2], lean_deg)
 
-    head_c = rot_x_local(hip_sway * 0.65, head_y_base + bob, 0.0, piv[0], piv[1], piv[2], lean_deg * 0.45)
+    head_c = rot_x_local(0.0, head_y_base + bob, 0.0, 0.0, hip_y, 0.0, head_lean_deg)
     waist_c = xform_torso((hip_sway, waist_y_base + bob, 0.0), apply_twist=False)
     chest_c = xform_torso((hip_sway, chest_y_base + bob, 0.0), apply_twist=False)
 
@@ -645,7 +674,14 @@ def export_nb3_cards(sheet, cfg, persp_id, kind, out_card_dir):
 
 
 def build_all():
-    manifest = {"perspectives": {}, "archetypes": {}}
+    cat_path = f"{MAN_ROOT}/MANNEQUIN_CATALOG.json"
+    if os.path.exists(cat_path):
+        with open(cat_path, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+    else:
+        manifest = {"perspectives": {}, "archetypes": {}}
+    manifest.setdefault("perspectives", {})
+    manifest.setdefault("archetypes", {})
     for pid, pdef in PERSPECTIVES.items():
         manifest["perspectives"][pid] = {
             "label": pdef["label"],
