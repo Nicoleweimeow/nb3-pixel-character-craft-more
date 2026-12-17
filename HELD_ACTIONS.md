@@ -2,7 +2,7 @@
 
 [外斩起手分解](./samples/action_reviews/sweep_out.gif) · [内外横斩对照](./samples/action_reviews/sweep_compare.gif) · [竖劈与内劈对比](./samples/action_reviews/star_compare.gif) · [首批六套情景演示](./samples/action_reviews/held.gif) · [八套四向对照](./samples/action_reviews/held_4dir.gif)
 
-**向外横斩**使用独立姿势与弧光，不是内劈的倒放或镜像。第 1 帧准备，第 2–3 帧手肘弯曲、持剑手内收至胸前，前三帧无弧光；第 4 帧转身，第 5–6 帧向外展开，第 7–8 帧回到准备姿势。与向内横劈共用相同的首末姿势和事件时点，可直接衔接。演示动图为便于查看会在循环间稍作停顿，透明表从第 1 帧开始。
+**向外横斩**使用独立姿势与弧光，不是内劈的倒放或镜像。第 1 帧准备，第 2–3 帧持剑手和剑尖一起向挥出方向的反侧预摆，前三帧无弧光；第 4 帧反向起挥，第 5–6 帧展开，第 7–8 帧复位。分解图取西南视角（SW），画面中先向左摆，再向右挥。东南视角相反。与向内横劈共用相同的首末姿势和事件时点，可直接衔接。演示动图在循环间稍作停顿，透明表从第 1 帧开始。
 
 翻土第 6 帧向回收，收割保持低姿态，伐木第 5–6 帧停在树干处。背包翻盖、地图阅读保留末帧停留。原有 ID、帧率、原点、事件帧及路径不变。升级时请同时更换白模、图卡、道具层、合成图和轨迹数据，勿与旧版混搭。
 
@@ -13,7 +13,7 @@
 | 动作 | 动作数据 | 播放 | 关键画面 |
 |---|---|---|---|
 | [向内横劈](./mannequins/actions/composites/uni_star_sweep.png) | [uni_star_sweep](./mannequins/actions/meta/uni_star_sweep.json) | 10 FPS 单次 | 由外向内，第 8 帧回到首姿 |
-| [向外横斩](./mannequins/actions/composites/uni_star_sweep_out.png) | [uni_star_sweep_out](./mannequins/actions/meta/uni_star_sweep_out.json) | 10 FPS 单次 | 第 2–3 帧内收，随后向外挥出 |
+| [向外横斩](./mannequins/actions/composites/uni_star_sweep_out.png) | [uni_star_sweep_out](./mannequins/actions/meta/uni_star_sweep_out.json) | 10 FPS 单次 | 第 2–3 帧反向蓄力，第 4 帧转向挥出 |
 | [竖劈普攻](./mannequins/actions/composites/uni_star_arc.png) | [uni_star_arc](./mannequins/actions/meta/uni_star_arc.json) | 10 FPS 单次 | 第 4–5 帧纵向弧光 |
 | [锄头翻土](./mannequins/actions/composites/uni_hoe.png) | [uni_hoe](./mannequins/actions/meta/uni_hoe.json) | 10 FPS 单次 | 第 5–6 帧土屑 |
 | [镰刀收割](./mannequins/actions/composites/uni_harvest.png) | [uni_harvest](./mannequins/actions/meta/uni_harvest.json) | 10 FPS 单次 | 第 5 帧收割反馈 |

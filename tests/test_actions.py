@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import extract_nb3_strip as extractor
 from assemble_sheet import assemble_sheet
 from build_action import POSES, build
-from action_poses import CLIPS, REST
-from action_rig import joints, render
+from action_poses import REST
+from action_rig import render
 import build_mannequin_library as rig
 
 LEGACY = """
@@ -398,8 +398,17 @@ class PoseRenderTests(PixelCase):
         for name,span in [('uni_fish',slice(5,8)),('uni_water',slice(3,6)),
                           ('uni_open_pack',slice(4,8)),('uni_open_map',slice(6,8))]:
             meta=read_json(ROOT/self.catalog()[name]['meta'])
-            for seq in meta['tracks'].values():
-                self.assertEqual(len({tuple(f['head']) for f in seq[span]}),1,name)
+            with Image.open(ROOT/meta['skeleton']) as body:
+                for row,view in enumerate(VIEWS):
+                    seq=meta['tracks'][view]
+                    self.assertEqual(len({tuple(f['head']) for f in seq[span]}),1,name)
+                    # Compare the actual crown and temples too. Keep raised hands
+                    # at the chin and surrounding transparent pixels out of the ROI.
+                    patches=[]
+                    for i in range(*span.indices(len(seq))):
+                        x,y=seq[i]['head']
+                        patches.append(cell(body,row,i).crop((x-7,y-8,x+8,y+2)).tobytes())
+                    self.assertEqual(len(set(patches)),1,(name,view))
 
     def test_footwork_and_recovery(self):
         actions=self.catalog()
@@ -416,19 +425,23 @@ class PoseRenderTests(PixelCase):
 
 
 class HeldActionTests(PixelCase):
-    def test_draw_in_then_sweep_out(self):
+    def test_counter_swing_then_sweep_out(self):
         actions=self.catalog()
         inward,outward=[read_json(ROOT/actions[k]['meta']) for k in ('uni_star_sweep','uni_star_sweep_out')]
         self.assertEqual(inward['events'],outward['events'])
-        pts=[joints(p) for p in CLIPS['uni_star_sweep_out'].poses]
-        for joint in ('chest','rshoulder'):
-            dist=[math.dist(p['rhand'],p[joint]) for p in pts]
-            self.assertTrue(dist[0]>dist[1]>dist[2]<dist[3]<dist[4]<dist[5],dist)
-            self.assertGreater(dist[5]-dist[2],8)
         for row,view in enumerate(VIEWS):
             a,b=inward['tracks'][view],outward['tracks'][view]
             self.assertEqual(a[0],b[0])
             self.assertEqual(a[7],b[7])
+            # Check screen-space anticipation, not just elbow flexion. A rightward
+            # release must be preceded by an unmistakable leftward counter-swing.
+            sign=1 if view in ('SW','NE') else -1
+            for key,min_arc in [('right',20),('propPoint',48)]:
+                xs=[sign*t[key][0] for t in b]
+                self.assertTrue(xs[0]>xs[1]>xs[2]<xs[3]<xs[4]<=xs[5],(view,key,xs))
+                self.assertGreaterEqual(xs[0]-xs[2],10,(view,key))
+                self.assertGreaterEqual(xs[5]-xs[2],min_arc,(view,key))
+                self.assertLess(xs[2],sign*b[2]['head'][0]-7,(view,key))
             # Across F4–6 the tips must travel in opposite directions in every projection.
             dx=lambda t: t[5]['propPoint'][0]-t[3]['propPoint'][0]
             self.assertLess(dx(a)*dx(b),0)

@@ -169,15 +169,15 @@ def outward_study(action, out, fontfile):
     base=Image.new('RGB',(736,675),'#0e1927')
     ink=ImageDraw.Draw(base)
     ink.text((26,45),'向外横斩',font=fonts[34],anchor='lm',fill='#f6f5ea',stroke_width=1)
-    ink.text((708,46),'SE    /    10 FPS',font=fonts[22],anchor='rm',fill='#8cdcd5')
+    ink.text((708,46),'先左摆，再右挥    /    SW    /    10 FPS',font=fonts[22],anchor='rm',fill='#8cdcd5')
     for x,caption in ((192,'持剑姿势'),(544,'叠加弧光')):
         ink.rounded_rectangle((x-170,84,x+170,419),radius=17,fill='#1c3043')
         ink.text((x,116),caption,font=fonts[22],anchor='mm',fill='#c7dae8')
         ink.ellipse((x-63,371,x+63,390),fill='#0f1d2b')
     def paste(im,src,i,x,y,scale):
-        tile=src.crop((i*64,0,i*64+64,64)).resize((scale*64,)*2,Image.Resampling.NEAREST)
+        tile=src.crop((i*64,64,i*64+64,128)).resize((scale*64,)*2,Image.Resampling.NEAREST)
         im.paste(tile,(x-32*scale,y),tile)
-    for j,(idx,text) in enumerate(((0,'准备'),(2,'屈肘内收'),(4,'向外挥'),(5,'展开'))):
+    for j,(idx,text) in enumerate(((0,'准备'),(2,'向左蓄力'),(3,'反向起挥'),(5,'向右展开'))):
         x=104+j*176
         ink.rounded_rectangle((x-82,472,x+82,654),radius=14,fill='#17293a')
         paste(base,clean,idx,x,481,2)
@@ -191,9 +191,8 @@ def outward_study(action, out, fontfile):
             x=34+j*85
             pen.rounded_rectangle((x,442,x+73,449),radius=3,fill='#ffd08c' if j==i else '#35485b')
         frames.append(im)
-    # Poster at the most closed pose; only the gap between demonstrations is held.
-    frames=frames[2:]+frames[:2]
-    frames[0].save(out,save_all=True,append_images=frames[1:],duration=[100]*6+[370,100],loop=0,disposal=1,optimize=False)
+    # Play from the neutral entry so the counter-motion is visible on first play.
+    frames[0].save(out,save_all=True,append_images=frames[1:],duration=[370]+[100]*7,loop=0,disposal=1,optimize=False)
 
 
 def revision(actions, out, fontfile, baseline, bare=False):

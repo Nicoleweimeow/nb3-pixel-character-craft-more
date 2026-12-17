@@ -95,15 +95,16 @@ def starlight(d,fx,f,north,hand):
 def sweep(d,fx,f,north,hand,outward=False):
     # A shallow ribbon on the isometric plane. Rear views reveal its far rim.
     if outward:
-        tips = ([(56,17),(41,9),(10,18),(16,18),(61,21),(55,40),(57,36),(56,17)] if north else
-                [(48,21),(49,19),(49,22),(56,34),(9,40),(4,26),(32,53),(48,21)])
+        tips = ([(56,17),(41,7),(3,19),(16,16),(60,21),(61,37),(57,36),(56,17)] if north else
+                [(48,21),(55,15),(61,19),(55,35),(10,40),(4,28),(32,53),(48,21)])
     else:
         tips = ([(56,17),(57,34),(46,46),(61,27),(55,11),(23,16),(53,17),(56,17)] if north else
                 [(48,21),(5,28),(3,16),(10,42),(61,38),(61,22),(58,27),(48,21)])
     tip=tips[f]
     shard(d,hand,tip)
-    if f in (3,4,5):
-        phases = ((-19,48),(-1,169),(106,204)) if outward else ((182,105),(174,9),(81,-22))
+    # Let the outward extension read cleanly; no trailing band above the far arm.
+    if f in (3,4) or (not outward and f==5):
+        phases = ((-19,48),(-1,169)) if outward else ((182,105),(174,9),(81,-22))
         start,end=phases[f-3]
         cy=33
         if north:
@@ -116,6 +117,8 @@ def sweep(d,fx,f,north,hand,outward=False):
         arc(fx,32,cy,29,9,end-lead*32,end,2,'#a4ffff','#f5ffff')
         x,y=tip
         fx.sparkle(min(60,x),y+(-2 if north else 2),'#bdfaff')
+    elif outward and f==5:
+        fx.sparkle(*( (58,32) if north else (7,34) ),'#bdfaff')
     elif f==6:
         fade = ((13,23),(24,19),(31,20)) if north else ((46,37),(55,35),(58,30))
         if outward:

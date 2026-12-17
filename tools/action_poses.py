@@ -44,9 +44,9 @@ OVER, FACE, CENTRE = (6,7,7), (4,4,7), (1,-2,6)
 TUCK = (5,-6,5)
 
 
-def stride(hip, lean, nod, twist, shift, step, right=DOWN, left=DOWN):
+def stride(hip, lean, nod, twist, shift, step, right=DOWN, left=DOWN, *, sway=0):
     """One support foot, one travelling foot. The camera never follows the hips."""
-    return P(right, left, hip, lean, nod, twist, forward=shift,
+    return P(right, left, hip, lean, nod, twist, sway=sway, forward=shift,
              rf=(-4,0,5,0), lf=(step[0],step[1],5,step[2]))
 
 
@@ -266,14 +266,14 @@ CLIPS = {
         stride(11,24,-3,37,5,WIDE, (2,2,15), (0,0,-15)),
         stride(11,25,-1,63,5,WIDE, (-7,0,9), (0,2,-15)),
         stride(13,14,1,34,2,RETURN, (-1,-5,10), BACK), STAR_READY),prop='sweep'),
-    # F2–3: fold at the elbow and draw the hilt up against the chest.
-    # F4: the torso turns first. F5–6: the hand opens out, then returns low.
+    # Counter-swing: send both hand and tip across the far side of the body
+    # before reversing. In SW the whole silhouette reads left, then right.
     'uni_star_sweep_out': Clip('held', '向外横斩·星弧', 'Star Sweep Out', ((4,'sweep'),(5,'spark')), (
         STAR_READY,
-        stride(14,1,4,27,-1,SET, (4,-3,6), (10,-6,-4)),
-        stride(13,-12,5,55,-3,AIR, (1,0,6), (9,-4,-10)),
-        stride(12,5,-2,37,1,WIDE, (1,0,7), (12,-3,-9)),
-        stride(10,25,-5,-22,5,WIDE, (15,1,0), (6,0,13)),
-        stride(11,26,-2,-52,5,WIDE, (13,1,-11), (7,-1,14)),
+        stride(14,0,1,46,-1,SET, (-4,-2,8), (8,-6,-8), sway=1.5),
+        stride(14.5,-8,0,77,-1,AIR, (-9.5,-1,7.5), (8,-4,-12), sway=4),
+        stride(12,5,-2,45,1,WIDE, (-1,0,7), (11,-3,-9), sway=1),
+        stride(10,25,-5,-22,5,WIDE, (13,1,0), (6,0,13)),
+        stride(11,26,-2,-36,5,WIDE, (15,1,-6), (7,-1,14), sway=-4),
         stride(13,14,1,-26,2,RETURN, (12,-7,0), (9,-6,7)), STAR_READY),prop='sweep_out'),
 }

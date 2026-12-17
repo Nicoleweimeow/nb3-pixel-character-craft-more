@@ -96,6 +96,10 @@ def build_role(entry, poses, assets, out, partner=False):
                 if view=='NE' and entry['id'] in ('uni_attack','uni_combo','uni_guard','uni_gather'):
                     # Keep the lead step from disappearing behind the support leg.
                     pose = replace(pose,rf=pose.lf,lf=pose.rf)
+                if view=='NE' and entry['id']=='uni_star_sweep_out' and i==2:
+                    # Stage the far wrist outside the head silhouette on the
+                    # anticipation extreme. NW uses this same projected pose.
+                    pose = replace(pose,right=(-9,-2,0),twist=90,cheek=-4)
                 grips = None
                 if held and prop['kind'] not in ('pack','map'):
                     if view=='NE':
