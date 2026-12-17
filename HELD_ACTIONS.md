@@ -1,7 +1,5 @@
 # 持物动作 · 7 套四向白模
 
-[五套动作新旧同速对比](./samples/action_reviews/held_motion.gif) · [只看人物姿势](./samples/action_reviews/held_body.gif)（东南方向，左旧右新，10 FPS）
-
 [竖劈与横扫对比](./samples/action_reviews/star_compare.gif) · [首批六套情景演示](./samples/action_reviews/held.gif) · [七套四向对照](./samples/action_reviews/held_4dir.gif)
 
 **第二版**：竖劈和横扫分别突出纵向下沉与横向转身，翻土第 6 帧向回收，收割保持低姿态，伐木第 5–6 帧停在树干处。五套都保留一只支撑脚，另一脚迈出后收回，第 8 帧复原。动作 ID、帧率、原点、事件帧及路径不变，背包、地图未修改。升级时请同时更换白模、图卡、道具层、合成图和轨迹数据，勿与旧版混搭。
@@ -30,5 +28,3 @@
 ## 完整开发包
 
 在完整包根目录执行 `python3 tools/build_action.py --category held` 只校验七套资源，追加 `--write` 会重建。`python3 tools/preview_held.py --font /path/to/CJK.ttf` 导出预览。运行 `python3 -m http.server 8899 --bind 127.0.0.1` 后打开 `http://127.0.0.1:8899/viewer/`，选择“通用动作 → 持物”，可切换朝向、道具和特效，或逐帧查看。
-
-重做对比图：预览命令加 `--baseline /path/to/old-pack`，指向旧包中含 `mannequins` 的一级目录。两版使用相同的场景和比例，预览从第 5 帧循环；透明表从第 1 帧开始。
