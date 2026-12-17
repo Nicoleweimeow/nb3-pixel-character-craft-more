@@ -1,8 +1,10 @@
-# 持物动作 · 7 套四向白模
+# 持物动作 · 8 套四向白模
 
-[竖劈与横扫对比](./samples/action_reviews/star_compare.gif) · [首批六套情景演示](./samples/action_reviews/held.gif) · [七套四向对照](./samples/action_reviews/held_4dir.gif)
+[外斩起手分解](./samples/action_reviews/sweep_out.gif) · [内外横斩对照](./samples/action_reviews/sweep_compare.gif) · [竖劈与内劈对比](./samples/action_reviews/star_compare.gif) · [首批六套情景演示](./samples/action_reviews/held.gif) · [八套四向对照](./samples/action_reviews/held_4dir.gif)
 
-**第二版**：竖劈和横扫分别突出纵向下沉与横向转身，翻土第 6 帧向回收，收割保持低姿态，伐木第 5–6 帧停在树干处。五套都保留一只支撑脚，另一脚迈出后收回，第 8 帧复原。动作 ID、帧率、原点、事件帧及路径不变，背包、地图未修改。升级时请同时更换白模、图卡、道具层、合成图和轨迹数据，勿与旧版混搭。
+**向外横斩**使用独立姿势与弧光，不是内劈的倒放或镜像。第 1 帧准备，第 2–3 帧手肘弯曲、持剑手内收至胸前，前三帧无弧光；第 4 帧转身，第 5–6 帧向外展开，第 7–8 帧回到准备姿势。与向内横劈共用相同的首末姿势和事件时点，可直接衔接。演示动图为便于查看会在循环间稍作停顿，透明表从第 1 帧开始。
+
+翻土第 6 帧向回收，收割保持低姿态，伐木第 5–6 帧停在树干处。背包翻盖、地图阅读保留末帧停留。原有 ID、帧率、原点、事件帧及路径不变。升级时请同时更换白模、图卡、道具层、合成图和轨迹数据，勿与旧版混搭。
 
 参考 [LPC Hand Tools](https://opengameart.org/content/lpc-hand-tools) 和 [Pixelblog 56](https://www.slynyrd.com/blog/2025/5/23/pixelblog-56-top-down-character-attack-animation) 的动画分段和剪影表现。在项目原有白模上重新编排关键姿势，不含第三方图片或帧数据，未调用生图模型。
 
@@ -10,7 +12,8 @@
 
 | 动作 | 动作数据 | 播放 | 关键画面 |
 |---|---|---|---|
-| [横扫普攻](./mannequins/actions/composites/uni_star_sweep.png) | [uni_star_sweep](./mannequins/actions/meta/uni_star_sweep.json) | 10 FPS 单次 | 第 4–5 帧横向弧光，第 8 帧回到首姿 |
+| [向内横劈](./mannequins/actions/composites/uni_star_sweep.png) | [uni_star_sweep](./mannequins/actions/meta/uni_star_sweep.json) | 10 FPS 单次 | 由外向内，第 8 帧回到首姿 |
+| [向外横斩](./mannequins/actions/composites/uni_star_sweep_out.png) | [uni_star_sweep_out](./mannequins/actions/meta/uni_star_sweep_out.json) | 10 FPS 单次 | 第 2–3 帧内收，随后向外挥出 |
 | [竖劈普攻](./mannequins/actions/composites/uni_star_arc.png) | [uni_star_arc](./mannequins/actions/meta/uni_star_arc.json) | 10 FPS 单次 | 第 4–5 帧纵向弧光 |
 | [锄头翻土](./mannequins/actions/composites/uni_hoe.png) | [uni_hoe](./mannequins/actions/meta/uni_hoe.json) | 10 FPS 单次 | 第 5–6 帧土屑 |
 | [镰刀收割](./mannequins/actions/composites/uni_harvest.png) | [uni_harvest](./mannequins/actions/meta/uni_harvest.json) | 10 FPS 单次 | 第 5 帧收割反馈 |
@@ -27,4 +30,4 @@
 
 ## 完整开发包
 
-在完整包根目录执行 `python3 tools/build_action.py --category held` 只校验七套资源，追加 `--write` 会重建。`python3 tools/preview_held.py --font /path/to/CJK.ttf` 导出预览。运行 `python3 -m http.server 8899 --bind 127.0.0.1` 后打开 `http://127.0.0.1:8899/viewer/`，选择“通用动作 → 持物”，可切换朝向、道具和特效，或逐帧查看。
+在完整包根目录执行 `python3 tools/build_action.py --category held` 只校验八套资源，追加 `--write` 会重建。`python3 tools/preview_held.py --font /path/to/CJK.ttf` 导出预览。运行 `python3 -m http.server 8899 --bind 127.0.0.1` 后打开 `http://127.0.0.1:8899/viewer/`，选择“通用动作 → 持物”，可切换朝向、道具和特效，或逐帧查看。

@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from action_schema import CATALOG
 
 ROOT = CATALOG.parents[2]
-COLORS = ['#6edcff','#f1ba72','#f0d56b','#97dba3','#f0a47c','#c2b7f6','#78f2ce']
-NAMES = ['竖劈普攻','锄头翻土','镰刀收割','斧头砍树','打开背包','展开地图','横扫普攻']
+COLORS = ['#6edcff','#f1ba72','#f0d56b','#97dba3','#f0a47c','#c2b7f6','#78f2ce','#ffc28b']
+NAMES = ['竖劈普攻','锄头翻土','镰刀收割','斧头砍树','打开背包','展开地图','向内横劈','向外横斩']
 
 
 @lru_cache(None)
@@ -121,18 +121,20 @@ def preview(actions, out, fontfile, four):
     images[0].save(out,save_all=True,append_images=images[1:],duration=delays,disposal=1,loop=0,optimize=False)
 
 
-def compare(actions, out, fontfile):
+def compare(actions, out, fontfile, *, sweeps=False):
     """Both previews share one clock. Show attack silhouettes on the poster frame."""
     fonts={s:ImageFont.truetype(str(fontfile),s) for s in (17,20,24,30)}
     base=Image.new('RGB',(832,778),'#0c1421')
     d=ImageDraw.Draw(base)
-    d.text((26,37),'普通攻击',font=fonts[30],anchor='lm',fill='#eef6fc',stroke_width=1)
+    d.text((26,37),'横斩方向对照' if sweeps else '普通攻击',font=fonts[30],anchor='lm',fill='#eef6fc',stroke_width=1)
     d.text((804,37),'8 帧    /    10 FPS',font=fonts[20],anchor='rm',fill='#c6d2e1')
-    for j,(label,color) in enumerate([('竖劈','#86ccff'),('横扫','#82f9dc')]):
+    captions = [('向内横劈','#82f9dc','内收'),('向外横斩','#ffc28b','外展')] if sweeps else [
+        ('竖劈','#86ccff','纵向'),('向内横劈','#82f9dc','横向')]
+    for j,(label,color,tag) in enumerate(captions):
         x=20+402*j
         d.rounded_rectangle((x,78,x+388,716),radius=20,fill='#1b2a3c',outline='#33475d',width=2)
         d.text((x+22,112),label,font=fonts[30],fill=color,anchor='lm',stroke_width=1)
-        d.text((x+365,112),('纵向','横向')[j],font=fonts[20],anchor='rm',fill=color)
+        d.text((x+365,112),tag,font=fonts[20],anchor='rm',fill=color)
         for y,caption in [(145,'东南'),(422,'东北')]:
             d.line((x+18,y,x+368,y),fill='#37495a')
             d.text((x+22,y+26),caption,font=fonts[17],anchor='lm',fill='#a2b9d3')
@@ -150,8 +152,48 @@ def compare(actions, out, fontfile):
             pen.rounded_rectangle((x,741,x+52,747),radius=3,fill='#7de5e1' if k==f else '#35465c')
         frames.append(im)
     # Rotate the endless preview only. Source sprite sheets always start at F1.
-    frames=frames[4:]+frames[:4]
-    frames[0].save(out,save_all=True,append_images=frames[1:],duration=[100,100,100,100,320,100,100,100],loop=0,disposal=1,optimize=False)
+    first=5 if sweeps else 4
+    frames=frames[first:]+frames[:first]
+    delays=[100]*8
+    delays[8-first]=320
+    frames[0].save(out,save_all=True,append_images=frames[1:],duration=delays,loop=0,disposal=1,optimize=False)
+
+
+def outward_study(action, out, fontfile):
+    """Review the lead-in without the ribbon, beside the same frame with FX."""
+    prop, = action['attachments']
+    clean=Image.alpha_composite(sheet(prop['back']),sheet(action['skeleton']))
+    clean.alpha_composite(sheet(prop['sheet']))
+    final=sheet(action['composite'])
+    fonts={n:ImageFont.truetype(str(fontfile),n) for n in (19,22,26,34)}
+    base=Image.new('RGB',(736,675),'#0e1927')
+    ink=ImageDraw.Draw(base)
+    ink.text((26,45),'向外横斩',font=fonts[34],anchor='lm',fill='#f6f5ea',stroke_width=1)
+    ink.text((708,46),'SE    /    10 FPS',font=fonts[22],anchor='rm',fill='#8cdcd5')
+    for x,caption in ((192,'持剑姿势'),(544,'叠加弧光')):
+        ink.rounded_rectangle((x-170,84,x+170,419),radius=17,fill='#1c3043')
+        ink.text((x,116),caption,font=fonts[22],anchor='mm',fill='#c7dae8')
+        ink.ellipse((x-63,371,x+63,390),fill='#0f1d2b')
+    def paste(im,src,i,x,y,scale):
+        tile=src.crop((i*64,0,i*64+64,64)).resize((scale*64,)*2,Image.Resampling.NEAREST)
+        im.paste(tile,(x-32*scale,y),tile)
+    for j,(idx,text) in enumerate(((0,'准备'),(2,'屈肘内收'),(4,'向外挥'),(5,'展开'))):
+        x=104+j*176
+        ink.rounded_rectangle((x-82,472,x+82,654),radius=14,fill='#17293a')
+        paste(base,clean,idx,x,481,2)
+        ink.text((x,625),f'{idx+1:02}  {text}',font=fonts[19],anchor='mm',fill='#ffcc8e' if idx==2 else '#c7dae8')
+    frames=[]
+    for i in range(8):
+        im=base.copy();pen=ImageDraw.Draw(im)
+        for x,src in ((192,clean),(544,final)):
+            paste(im,src,i,x,123,5)
+        for j in range(8):
+            x=34+j*85
+            pen.rounded_rectangle((x,442,x+73,449),radius=3,fill='#ffd08c' if j==i else '#35485b')
+        frames.append(im)
+    # Poster at the most closed pose; only the gap between demonstrations is held.
+    frames=frames[2:]+frames[:2]
+    frames[0].save(out,save_all=True,append_images=frames[1:],duration=[100]*6+[370,100],loop=0,disposal=1,optimize=False)
 
 
 def revision(actions, out, fontfile, baseline, bare=False):
@@ -188,11 +230,16 @@ if __name__=='__main__':
     args=ap.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     acts=[a for a in json.loads(CATALOG.read_text(encoding='utf-8'))['actions'] if a.get('category')=='held']
-    if len(acts)!=7:
-        ap.error('Build all seven held templates first')
+    by_kind={a['attachments'][0]['kind']:a for a in acts}
+    kinds=('aura','hoe','sickle','axe','pack','map','sweep','sweep_out')
+    if set(by_kind)!=set(kinds) or len(acts)!=len(kinds):
+        ap.error('Build all eight held templates first')
+    acts=[by_kind[k] for k in kinds]
     preview(acts[:6],args.output/'held.gif',args.font,False)
     preview(acts,args.output/'held_4dir.gif',args.font,True)
-    compare([acts[0],acts[-1]],args.output/'star_compare.gif',args.font)
+    compare([by_kind['aura'],by_kind['sweep']],args.output/'star_compare.gif',args.font)
+    compare([by_kind['sweep'],by_kind['sweep_out']],args.output/'sweep_compare.gif',args.font,sweeps=True)
+    outward_study(by_kind['sweep_out'],args.output/'sweep_out.gif',args.font)
     if args.baseline:
         revision(acts,args.output/'held_motion.gif',args.font,args.baseline)
         revision(acts,args.output/'held_body.gif',args.font,args.baseline,bare=True)

@@ -14,6 +14,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 import extract_nb3_strip as extractor
 from assemble_sheet import assemble_sheet
 from build_action import POSES, build
+from action_poses import CLIPS, REST
+from action_rig import joints, render
+import build_mannequin_library as rig
 
 LEGACY = """
 uni_sleep_bed uni_nap_desk uni_chat uni_argue uni_happy uni_toast_tea uni_eat_bowl
@@ -365,10 +368,79 @@ class ExtendedActionTests(PixelCase):
                     self.assertIsNotNone(layer.crop((x - 2, y - 2, x + 3, y + 3)).getbbox(), (view, i + 1))
 
 
+class PoseRenderTests(PixelCase):
+    def test_diagonal_seams(self):
+        # Torso and arm use the same silver. The line belongs on the torso,
+        # never both sides, and the shoulder cap must stay connected.
+        canvas = rig.PixelZCanvas(64,50,.4472)
+        canvas.pbuf[10:21,20:24] = rig.PID_R_ARM
+        canvas.pbuf[10:21,24:30] = rig.PID_CHEST
+        canvas.pbuf[28:40,20:24] = rig.PID_R_LEG
+        canvas.pbuf[28:40,24:28] = rig.PID_L_LEG
+        crease = canvas.pbuf < 0
+        crease[18,23] = True
+        mask = canvas._action_seams(crease,[(23,10)],rig.PID_R_LEG)
+        self.assertFalse(mask[11,24])
+        self.assertTrue(mask[16,24])
+        self.assertFalse(mask[16,23] or mask[18,24])
+        self.assertTrue(mask[34,24] and not mask[34,23])
+
+    def test_head_pixel_registration(self):
+        # Same head at two different sub-pixel positions, clear of the neck.
+        from dataclasses import replace
+        for view in ('SE','NE'):
+            cuts=[]
+            for sway in (-.4,0,.4,3):
+                im,t = render(replace(REST,sway=sway),view)
+                x,y=t['head']
+                cuts.append(im.crop((x-8,y-8,x+9,y+3)).tobytes())
+            self.assertEqual(len(set(cuts)),1,view)
+        for name,span in [('uni_fish',slice(5,8)),('uni_water',slice(3,6)),
+                          ('uni_open_pack',slice(4,8)),('uni_open_map',slice(6,8))]:
+            meta=read_json(ROOT/self.catalog()[name]['meta'])
+            for seq in meta['tracks'].values():
+                self.assertEqual(len({tuple(f['head']) for f in seq[span]}),1,name)
+
+    def test_footwork_and_recovery(self):
+        actions=self.catalog()
+        for name in ('uni_attack','uni_combo','uni_cast','uni_jump','uni_dash','uni_dodge',
+                     'uni_angry','uni_plant','uni_water','uni_fish'):
+            a=actions[name]
+            with Image.open(ROOT/a['skeleton']) as sheet:
+                for row in range(4):
+                    self.assert_same_pixels(cell(sheet,row,0),cell(sheet,row,a['frames']-1),name)
+        for name in ('uni_guard','uni_attack','uni_gather'):
+            meta=read_json(ROOT/actions[name]['meta'])
+            for seq in meta['tracks'].values():
+                self.assertGreaterEqual(abs(seq[3]['ankles'][0][0]-seq[3]['ankles'][1][0]),10)
+
+
 class HeldActionTests(PixelCase):
+    def test_draw_in_then_sweep_out(self):
+        actions=self.catalog()
+        inward,outward=[read_json(ROOT/actions[k]['meta']) for k in ('uni_star_sweep','uni_star_sweep_out')]
+        self.assertEqual(inward['events'],outward['events'])
+        pts=[joints(p) for p in CLIPS['uni_star_sweep_out'].poses]
+        for joint in ('chest','rshoulder'):
+            dist=[math.dist(p['rhand'],p[joint]) for p in pts]
+            self.assertTrue(dist[0]>dist[1]>dist[2]<dist[3]<dist[4]<dist[5],dist)
+            self.assertGreater(dist[5]-dist[2],8)
+        for row,view in enumerate(VIEWS):
+            a,b=inward['tracks'][view],outward['tracks'][view]
+            self.assertEqual(a[0],b[0])
+            self.assertEqual(a[7],b[7])
+            # Across F4–6 the tips must travel in opposite directions in every projection.
+            dx=lambda t: t[5]['propPoint'][0]-t[3]['propPoint'][0]
+            self.assertLess(dx(a)*dx(b),0)
+            self.assertGreater(abs(dx(b)),30)
+            with Image.open(ROOT/outward['attachments'][0]['effect']) as fx:
+                for i in range(3):
+                    self.assertIsNone(cell(fx,row,i).getbbox())
+                self.assertIsNotNone(cell(fx,row,3).getbbox())
+
     def test_full_body_motion(self):
         actions = self.catalog()
-        for name in ('uni_star_arc','uni_star_sweep','uni_hoe','uni_harvest','uni_chop_tree'):
+        for name in ('uni_star_arc','uni_star_sweep','uni_star_sweep_out','uni_hoe','uni_harvest','uni_chop_tree'):
             a = actions[name]
             meta = read_json(ROOT/a['meta'])
             prop, = a['attachments']
@@ -403,7 +475,8 @@ class HeldActionTests(PixelCase):
 
     def test_held_layers(self):
         actions = self.catalog()
-        expected = {'uni_star_arc':'aura', 'uni_star_sweep':'sweep', 'uni_hoe':'hoe', 'uni_harvest':'sickle',
+        expected = {'uni_star_arc':'aura', 'uni_star_sweep':'sweep', 'uni_star_sweep_out':'sweep_out',
+                    'uni_hoe':'hoe', 'uni_harvest':'sickle',
                     'uni_chop_tree':'axe', 'uni_open_pack':'pack', 'uni_open_map':'map'}
         for name,kind in expected.items():
             with self.subTest(action=name):
@@ -428,7 +501,7 @@ class HeldActionTests(PixelCase):
                         self.assert_mirrors(image, [(0,1),(2,3)])
                         images.append(image.copy())
                 back,body,front,effect,composite = images
-                if kind=='sweep':
+                if kind in ('sweep','sweep_out'):
                     with Image.open(ROOT/actions['uni_star_arc']['skeleton']) as original:
                         self.assertNotEqual(body.tobytes(), original.tobytes())
                     for row in range(4):

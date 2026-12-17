@@ -144,7 +144,7 @@ STRICT CONTINUITY & GRID LOCK:
 
 ---
 
-## 5. Template D+ — 四向变长动作（31 套，`studio_64`）
+## 5. Template D+ — 四向变长动作（32 套，`studio_64`）
 
 持物模板采用 8 帧、4 列 × 2 行的**无道具**白模卡。换装时不要把彩色道具、弧光、飞屑和树木画进角色。换装完毕按 [分层说明](../HELD_ACTIONS.md) 叠图并复查手部遮挡。
 

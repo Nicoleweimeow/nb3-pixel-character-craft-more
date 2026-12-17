@@ -238,9 +238,13 @@ class PixelZCanvas:
         depth = wz * self.pcos + wy * self.psin
         return sx, sy, depth
 
-    def draw_ellipsoid(self, p0, rx, ry, rz, yaw_rad, pid, col, z_bias=0.0):
+    def draw_ellipsoid(self, p0, rx, ry, rz, yaw_rad, pid, col, z_bias=0.0, *, snap_xy=False):
         wx0, wy0, wz0 = local_to_world(p0[0], p0[1], p0[2], yaw_rad)
         sx0, sy0, d0 = self.project(wx0, wy0, wz0)
+        if snap_xy:
+            # Rasterize at the same pixel centre as the eyes/track. Do not
+            # constrain world-space motion or change the depth of the head.
+            sx0, sy0 = round(sx0 - .5) + .5, round(sy0 - .5) + .5
         rmax = max(rx, ry, rz) + 2.0
         x0 = max(1, int(math.floor(sx0 - rmax)))
         x1 = min(self.w - 2, int(math.ceil(sx0 + rmax)))
@@ -290,6 +294,24 @@ class PixelZCanvas:
             pz = pa[2] + (pb[2] - pa[2]) * u
             r = ra + (rb - ra) * u
             self.draw_ellipsoid((px, py, pz), r, r, r, yaw_rad, pid, col, z_bias=z_bias)
+
+    def _action_seams(self, crease, shoulders, near_leg):
+        """Complete interrupted 3/4 seams on the torso or far leg only."""
+        parts = self.pbuf
+        torso = (parts == PID_CHEST) | (parts == PID_WAIST)
+        arms = (parts == PID_R_ARM) | (parts == PID_L_ARM)
+        far_leg = PID_L_LEG if near_leg == PID_R_LEG else PID_R_LEG
+        # Follow the actual shoulder caps, including during rolls and falls.
+        y,x = np.ogrid[:self.h,:self.w]
+        for sx,sy in shoulders:
+            torso &= (x-sx)**2 + (y-sy)**2 > 3**2
+        seams = np.zeros_like(crease)
+        for axis in (0,1):
+            for step in (-1,1):
+                arm_edge = torso & np.roll(arms,step,axis)
+                leg_edge = (parts == far_leg) & np.roll(parts == near_leg,step,axis)
+                seams |= (arm_edge | leg_edge) & ~np.roll(crease,step,axis)
+        return seams
 
     def finalize_pixel_art(self, dir_code_num, head_c, yaw_rad, cfg):
         mask = self.pbuf > 0
@@ -357,6 +379,11 @@ class PixelZCanvas:
                 nb_cr = np.roll(crease, dx_l, axis=1)
                 leg_seams |= (self.pbuf == PID_L_LEG) & nb_r & (~crease) & (~nb_cr)
             crease |= leg_seams
+        elif 'action_shoulders' in cfg:
+            # Opt in on the action rig only; keep the upstream gait and side2
+            # renders byte-compatible. Existing depth seams take priority.
+            near_leg = PID_R_LEG if dir_code_num in (1,3) else PID_L_LEG
+            crease |= self._action_seams(crease, cfg['action_shoulders'], near_leg)
 
         # Remove isolated 1px orphan crease specks
         dark_union = outer_ring | crease
@@ -671,7 +698,21 @@ def export_nb3_cards(sheet, cfg, persp_id, kind, out_card_dir):
             up2.save(f"{out_card_dir}/ref2_{kind}_{dcode}_2x4.png")
 
 
+def qc_font(size):
+    """Load a CJK font for review boards without a platform-specific dependency."""
+    for path in (os.environ.get('NB3_QC_FONT'), '/system/fonts/NotoSansCJK-Regular.ttc',
+                 '/System/Library/Fonts/STHeiti Medium.ttc',
+                 '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 'msyh.ttc'):
+        if path:
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+    raise OSError('Set NB3_QC_FONT to a readable CJK .ttc or .ttf font before building review boards')
+
+
 def build_all():
+    font, font_s = qc_font(14), qc_font(12)
     os.makedirs(MAN_ROOT, exist_ok=True)
     os.makedirs(QC_DIR, exist_ok=True)
     cat_path = f"{MAN_ROOT}/MANNEQUIN_CATALOG.json"
@@ -725,8 +766,6 @@ def build_all():
         json.dump(manifest, f, ensure_ascii=False, indent=2)
 
     # Render Master Comparison QC Board 1: All 4 Archetypes Walk (Iso8 SE + TopDown4 S & E) side-by-side!
-    font = ImageFont.truetype("/System/Library/Fonts/STHeiti Medium.ttc", 14)
-    font_s = ImageFont.truetype("/System/Library/Fonts/STHeiti Medium.ttc", 12)
     LW = 316
     bd = Image.new("RGBA", (LW + 8 * 116, 42 + 4 * 124), (226, 218, 206, 255))
     dr = ImageDraw.Draw(bd)

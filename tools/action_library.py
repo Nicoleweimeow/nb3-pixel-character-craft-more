@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 from action_poses import CLIPS
 from action_rig import PIVOT, prop_frame, render
 from action_schema import CATALOG, CELL, action_layout
-from held_layers import LABELS, draw_layers, farm_grips
+from held_layers import LABELS, SINGLE_GRIP, draw_layers, farm_grips
 
 ROOT = CATALOG.parents[2]
 BASE = 'mannequins/actions'
@@ -42,7 +42,7 @@ def describe(name, clip):
         entry['composite'] = f'{BASE}/composites/{name}.png'
         prefix = f'{BASE}/layers/{name}'
         entry['attachments'] = [dict(kind=clip.prop, label=LABELS[clip.prop],
-            hand='right' if clip.prop in ('aura','sweep','sickle') else 'both',
+            hand='right' if clip.prop in SINGLE_GRIP else 'both',
             back=prefix+'_back.png', sheet=prefix+'_front.png', effect=prefix+'_fx.png')]
     elif clip.prop:
         entry['attachments'] = [dict(kind=clip.prop, hand='right', sheet=f'{BASE}/layers/{name}_{clip.prop}.png')]
@@ -93,6 +93,9 @@ def build_role(entry, poses, assets, out, partner=False):
                     pose=replace(pose, twist=24, cheek=1,
                                  right=(r[0]+3,r[1]-1,r[2]+3),
                                  left=(l[0]-4,l[1]-1,l[2]+2))
+                if view=='NE' and entry['id'] in ('uni_attack','uni_combo','uni_guard','uni_gather'):
+                    # Keep the lead step from disappearing behind the support leg.
+                    pose = replace(pose,rf=pose.lf,lf=pose.rf)
                 grips = None
                 if held and prop['kind'] not in ('pack','map'):
                     if view=='NE':

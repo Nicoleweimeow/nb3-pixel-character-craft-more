@@ -1,7 +1,7 @@
 {
   "id": "uni_star_sweep",
-  "label": "横扫普攻·星弧",
-  "enLabel": "Star Sweep",
+  "label": "向内横劈·星弧",
+  "enLabel": "Star Sweep In",
   "cat": "held",
   "category": "held",
   "heightMode": "stand",
@@ -212,7 +212,7 @@
       },
       {
         "right": [
-          44,
+          43,
           36
         ],
         "left": [
@@ -438,7 +438,7 @@
       },
       {
         "right": [
-          19,
+          20,
           36
         ],
         "left": [
@@ -664,8 +664,8 @@
       },
       {
         "right": [
-          40,
-          26
+          41,
+          27
         ],
         "left": [
           23,
@@ -890,8 +890,8 @@
       },
       {
         "right": [
-          23,
-          26
+          22,
+          27
         ],
         "left": [
           40,

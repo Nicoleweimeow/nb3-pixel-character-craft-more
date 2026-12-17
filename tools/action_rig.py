@@ -108,7 +108,7 @@ def render(p, view, partner=False, *, grips=None):
     cv.draw_ellipsoid(pts['waist'], 5.5,3.7,4.6,yaw,rig.PID_WAIST,rig.COL_MID)
     bone('chest','top',4,3,rig.PID_CHEST,rig.COL_RIGHT)
     bone('top','head',2.7,2.2,rig.PID_NECK,rig.COL_RIGHT)
-    cv.draw_ellipsoid(pts['head'], 7.1,6.9,6.8,yaw,rig.PID_HEAD,rig.COL_MID,z_bias=.45)
+    cv.draw_ellipsoid(pts['head'], 7.1,6.9,6.8,yaw,rig.PID_HEAD,rig.COL_MID,z_bias=.45,snap_xy=True)
     for s, arm, leg, color in [('r',rig.PID_R_ARM,rig.PID_R_LEG,rig.COL_RIGHT),
                                ('l',rig.PID_L_ARM,rig.PID_L_LEG,rig.COL_LEFT)]:
         bone(s+'hip',s+'knee',3,2.6,leg,color)
@@ -123,7 +123,8 @@ def render(p, view, partner=False, *, grips=None):
     eyes = {1: [(1,2+gaze),(5,1+gaze)],7: [(-2,2+gaze),(-6,1+gaze)]}
     if abs(p.turn) > 45:
         eyes = {}
-    cfg = dict(eye_rel=eyes, eye_w=2 if closed else 1, eye_h=1 if closed else 2, crease_dz=2.5)
+    cfg = dict(eye_rel=eyes, eye_w=2 if closed else 1, eye_h=1 if closed else 2, crease_dz=2.5,
+               action_shoulders=[project(pts[s+'shoulder']) for s in ('r','l')])
     frame = cv.finalize_pixel_art(angle//45, pts['head'], yaw, cfg)
     box = frame.getbbox()
     if not box or min(box[0], box[1], 64-box[2], 64-box[3]) < 1:

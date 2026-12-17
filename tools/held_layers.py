@@ -4,7 +4,9 @@ import math
 
 from PIL import Image, ImageDraw, ImageChops
 
-LABELS = dict(aura='星光刃', sweep='星光刃', hoe='锄头', sickle='镰刀', axe='伐木斧', pack='背包', map='地图')
+SWEEPS = ('sweep','sweep_out')
+SINGLE_GRIP = ('aura', *SWEEPS, 'sickle')
+LABELS = dict(aura='星光刃', sweep='星光刃', sweep_out='星光刃', hoe='锄头', sickle='镰刀', axe='伐木斧', pack='背包', map='地图')
 INK = '#171824'
 GOLD = '#ffd276'
 PAD = 32
@@ -90,24 +92,35 @@ def starlight(d,fx,f,north,hand):
     return tip
 
 
-def sweep(d,fx,f,north,hand):
+def sweep(d,fx,f,north,hand,outward=False):
     # A shallow ribbon on the isometric plane. Rear views reveal its far rim.
-    tips = ([(56,17),(57,34),(46,46),(61,27),(55,11),(23,16),(53,17),(56,17)] if north else
-            [(48,21),(5,28),(3,16),(10,42),(61,38),(61,22),(58,27),(48,21)])
+    if outward:
+        tips = ([(56,17),(41,9),(10,18),(16,18),(61,21),(55,40),(57,36),(56,17)] if north else
+                [(48,21),(49,19),(49,22),(56,34),(9,40),(4,26),(32,53),(48,21)])
+    else:
+        tips = ([(56,17),(57,34),(46,46),(61,27),(55,11),(23,16),(53,17),(56,17)] if north else
+                [(48,21),(5,28),(3,16),(10,42),(61,38),(61,22),(58,27),(48,21)])
     tip=tips[f]
     shard(d,hand,tip)
     if f in (3,4,5):
-        start,end=((182,105),(174,9),(81,-22))[f-3]
+        phases = ((-19,48),(-1,169),(106,204)) if outward else ((182,105),(174,9),(81,-22))
+        start,end=phases[f-3]
         cy=33
         if north:
             start,end=start+180,end+180
             cy=22
-        arc(fx,32,cy,29,9,start,end,4.2,'#3974dc','#4fe9ff')
-        arc(fx,32,cy,27,7,start-8,end,2.6,'#63f4fd','#efffff')
+        arc(fx,32,cy,29,9,start,end,3.6,'#3974dc','#4fe9ff')
+        arc(fx,32,cy,27,7,start+(8 if outward else -8),end,2.2,'#63f4fd','#efffff')
+        # A short white leading edge makes the direction readable even paused.
+        lead = 1 if outward else -1
+        arc(fx,32,cy,29,9,end-lead*32,end,2,'#a4ffff','#f5ffff')
         x,y=tip
         fx.sparkle(min(60,x),y+(-2 if north else 2),'#bdfaff')
     elif f==6:
-        for x,y in ((13,23),(24,19),(31,20)) if north else ((46,37),(55,35),(58,30)):
+        fade = ((13,23),(24,19),(31,20)) if north else ((46,37),(55,35),(58,30))
+        if outward:
+            fade = ((48,19),(56,24),(59,31)) if north else ((16,40),(8,35),(5,28))
+        for x,y in fade:
             fx.sparkle(x,y,'#80ecff')
     return tip
 
@@ -116,10 +129,10 @@ def sweep(d,fx,f,north,hand):
 # during foreshortening. North reverses which arm is nearest the camera.
 BASES = {
     'hoe': (
-        [(31,35),(32,29),(33,23),(39,27),(41,42),(37,41),(31,37),(31,35)],
+        [(31,35),(32,29),(33,23),(39,27),(41,42),(36,41),(32,37),(31,35)],
         [(33,30),(31,28),(30,26),(37,26),(40,34),(37,34),(34,32),(33,30)]),
     'axe': (
-        [(31,34),(32,26),(28,26),(37,25),(42,34),(42,35),(34,34),(31,34)],
+        [(31,34),(32,26),(28,26),(37,25),(42,34),(42,35),(35,33),(31,34)],
         [(33,29),(30,27),(28,28),(34,26),(41,27),(41,28),(35,30),(33,29)]),
 }
 ENDS = {
@@ -131,7 +144,7 @@ ENDS = {
         [(50,20),(38,10),(13,14),(46,10),(54,23),(54,23),(50,25),(50,20)]),
     'sickle': (
         [(42,34),(8,35),(11,43),(43,57),(55,53),(57,45),(52,35),(42,34)],
-        [(50,30),(45,41),(44,46),(55,40),(56,36),(57,30),(50,26),(50,30)]),
+        [(50,30),(45,41),(44,46),(55,40),(57,35),(57,30),(52,27),(50,30)]),
 }
 
 
@@ -184,6 +197,8 @@ def farm(d,fx,kind,f,north,hand):
         x,y=ENDS[kind][north][4]
         if kind=='hoe':
             y+=4
+        elif kind=='sickle':
+            x-=2  # straw breaks at the inner edge of the crescent
         for j,(dx,dy) in enumerate(((-4,-5),(1,-9),(4,-6),(5,-2),(-6,-2))):
             px,py=x+dx*(k+1)*.42,y+dy+(k-1)**2*3
             if kind=='sickle':
@@ -197,8 +212,8 @@ def farm(d,fx,kind,f,north,hand):
 
 def backpack(d,fx,f,north,hands):
     # Start on the back, swing around the shoulder, then lift the lid in place.
-    x,y=([(26,27),(28,28),(36,35),(40,33),(41,32),(41,32),(41,32),(41,32)] if north else
-         [(25,26),(22,28),(22,35),(36,38),(40,37),(40,37),(40,37),(40,37)])[f]
+    x,y=([(26,27),(28,28),(36,35),(40,33),(42,32),(42,32),(42,32),(42,32)] if north else
+         [(25,26),(22,28),(25,35),(35,38),(41,37),(41,37),(41,37),(41,37)])[f]
     def box(u,v,w,h,color,edge=None):d.box(x+u,y+v,w,h,color,edge)
     def poly(points,color):d.poly([(x+u,y+v) for u,v in points],color)
     box(-3,-9,7,5,'#ba713e',INK);box(-1,-7,3,2,'#282335')
@@ -252,8 +267,8 @@ def draw_layers(kind,f,view,track,body):
     hands=(track['right'],track['left'])
     if kind=='aura':
         mark=starlight(item,fx,f,north,hands[0])
-    elif kind=='sweep':
-        mark=sweep(item,fx,f,north,hands[0])
+    elif kind in SWEEPS:
+        mark=sweep(item,fx,f,north,hands[0],kind=='sweep_out')
     elif kind in ENDS:
         mark=farm(item,fx,kind,f,north,hands[1 if north and kind in BASES else 0])
     elif kind=='pack':
@@ -267,18 +282,19 @@ def draw_layers(kind,f,view,track,body):
     rear = (not north if kind=='pack' and f<2 else north)
     if kind=='aura' and f in (1,2): rear=True
     if north and kind in ('sweep','sickle') and f in (1,2): rear=False
+    if north and kind=='sweep_out' and f in (5,6): rear=False
     if kind=='pack' and f==2: rear=False
     # Let the underlying character's original hand pixels show through. No
     # fixed-colour painted fingers: the same layers work after restyling.
     if not rear:
         mask=Image.new('L',piece.size)
         pen=ImageDraw.Draw(mask)
-        for x,y in hands[:1 if kind in ('aura','sweep','sickle') else 2]:
+        for x,y in hands[:1 if kind in SINGLE_GRIP else 2]:
             pen.ellipse((x-1,y-1,x+1,y+1),fill=255)
         piece.paste((0,0,0,0),mask=ImageChops.multiply(mask,body.getchannel('A')))
     empty=Image.new('RGBA',piece.size)
     effect=fx.tile()
-    if kind in ('sweep','aura','hoe','axe','sickle') and north:
+    if kind not in ('map','pack') and north:
         # Cut the far rim out of the body silhouette. Keep FX independently switchable.
         effect.paste((0,0,0,0),mask=body.getchannel('A'))
     return {'back':piece if rear else empty,'sheet':empty if rear else piece,'effect':effect}

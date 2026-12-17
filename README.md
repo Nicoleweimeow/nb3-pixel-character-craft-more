@@ -2,13 +2,13 @@
 
 ## 更多的动作模板
 
-本扩展版在原版 14 套日常动作的基础上，新增了 [弯腰拾取](./mannequins/actions/uni_pickup_skeleton.png)、六类 24 套四向动作和 **7 套分层持物动作**，动作白模库共 **46 套**。
+本扩展版在原版 14 套日常动作的基础上，新增了 [弯腰拾取](./mannequins/actions/uni_pickup_skeleton.png)、六类 24 套四向动作和 **8 套分层持物动作**，动作白模库共 **47 套**。
 
-[竖劈与横扫同步对比](./samples/action_reviews/star_compare.gif) · [首批六套情景演示](./samples/action_reviews/held.gif) · [七套持物清单和资源](./HELD_ACTIONS.md)
+[向外横斩起手分解](./samples/action_reviews/sweep_out.gif) · [内外横斩对照](./samples/action_reviews/sweep_compare.gif) · [竖劈与内劈对比](./samples/action_reviews/star_compare.gif) · [八套持物清单和资源](./HELD_ACTIONS.md)
 
 | 动作库 | 新增动作 | 四向预览 |
 |---|---|---|
-| 持物 | 竖劈、横扫、翻土、收割、砍树、打开背包、展开地图 | [持物动图](./samples/action_reviews/held_4dir.gif) |
+| 持物 | 竖劈、向内横劈、向外横斩、翻土、收割、砍树、打开背包、展开地图 | [持物动图](./samples/action_reviews/held_4dir.gif) |
 | 战斗 | 普攻、连击、施法、防御 | [战斗动图](./samples/action_reviews/combat.gif) |
 | 受击 | 受伤、击退、倒地、死亡 | [受击动图](./samples/action_reviews/hit.gif) |
 | 移动 | 翻滚、闪避、冲刺、跳跃 | [移动动图](./samples/action_reviews/move.gif) |
@@ -16,7 +16,9 @@
 | 互动 | 拥抱、牵手、跳舞、坐下 | [互动动图](./samples/action_reviews/social.gif) |
 | 情绪 | 哭泣、生气、害羞、大笑 | [情绪动图](./samples/action_reviews/mood.gif) |
 
-这 31 套模板均为 `studio_64` 像素白模，单格 **64×64**，每个方向 4、6、8 或 12 帧，共 944 帧主角色动画。拥抱和牵手另附 56 帧搭档动画，可分别替换两名角色；鱼竿和喷壶可作为独立图层使用。
+这 32 套模板均为 `studio_64` 像素白模，单格 **64×64**，每个方向 4、6、8 或 12 帧，共 976 帧主角色动画。拥抱和牵手另附 56 帧搭档动画，可分别替换两名角色；鱼竿和喷壶可作为独立图层使用。
+
+已合入上游 v2.0.1（V5.3）。扩展动作另外处理斜向肢体分界，头部轮廓与眼睛使用同一像素中心，保留迈步、转身和重心位移。基础库质检板自动尝试 Android、macOS、Linux 和 Windows 中文字体，也可设置 `NB3_QC_FONT` 指向中文字体文件。
 
 白模可离线生成和检验。打开 [扩充动作清单](./ACTION_CHECKLIST.md) 可逐项查看白模、帧率、关键帧和挂点；要换成自己的角色，请参阅 [角色换装指南](./references/prompt-templates.md)。
 
@@ -65,7 +67,7 @@ Everything below is **100% clean-room original**, bundled right inside this repo
 |---|---|---|
 | **⭐ `starters/`** | **12 Studio-Grade Style Starters** (`4 archetypes × 3 art styles` + 2 bonus Xianxia `64×64` starters), each with a 1:1 transparent pixel PNG, a ready-to-drop `512×512 #FF00FF` NB3 card, and a copyable restyle prompt | **CC0-1.0** |
 | **🦴 `mannequins/`** | **28 Procedural CC0 2-Bone IK Mannequin Sheets (1,184 frames total, zero clipping)** covering **Isometric 8-Dir (`iso8`)** + **Top-Down 4-Dir (`topdown4`)** (`V5.3` 8-frame `idle/walk/run`) + **🆕 2D Side-Scroller (`side2` / `side_chibi_64`, 4-frame `idle/walk/run/jump`)**, plus **72 Single-Shot `4:3 2×4` cards** and **`16:9 1×4` cards** | **CC0-1.0** |
-| **🎭 `mannequins/actions/`** | **46 action templates** (`studio_64`): 15 legacy, [24 four-direction expansions](./ACTION_CHECKLIST.md) and [7 layered actions](./HELD_ACTIONS.md) | **CC0-1.0** |
+| **🎭 `mannequins/actions/`** | **47 action templates** (`studio_64`): 15 legacy, [24 four-direction expansions](./ACTION_CHECKLIST.md) and [8 layered actions](./HELD_ACTIONS.md) | **CC0-1.0** |
 | **🛠️ `tools/`** | Python CLI scripts (Pillow + NumPy): locomotion, side-scroller and [action](./tools/build_action.py) generators, virtual-grid extractor, stabilizer, auto-mirroring sheet assembler and review GIF exporter | **MIT** |
 | **📖 `SKILL.md` & `references/`** | **Full V2 Agent Runbook** (4-question onboarding, Pilot Gate anti-waste brake, Mode A Auto + Mode B Zero-API Web Relay), battle-tested NB3 prompt cookbook (`prompt-templates.md`, incl. **Templates S1/S2** for `side2`), and Godot 4 / Unity / Phaser 3 / RPG Maker import cheat sheet (`engine-import-guide.md`) | **MIT** |
 | **🖥️ `viewer/index.html`** | **Interactive Local Browser Viewer** with strict integer pixel scaling, 12-starter prompt copier, 8-dir compass inspector, **V2 `side2` showcase**, and a **live WASD playable Top-Down 4-dir courtyard sandbox** | **MIT** |
@@ -127,7 +129,7 @@ Need a classic 4-direction RPG (`S / E / N / W`) instead of 8-dir isometric? Gen
 
 ## 🎭 7. Action library (`mannequins/actions/`, CC0)
 
-### 31 套四向扩展动作 · 多行参考卡
+### 32 套四向扩展动作 · 多行参考卡
 
 从 [清单](./ACTION_CHECKLIST.md) 选动作。每项的 `frames` 覆盖目录顶层的旧版默认值。按 `layout` 的**列×行**顺序从左到右、从上到下提取，不要给多行卡直接套用旧的单排 4 帧切法。
 
@@ -308,7 +310,7 @@ nb3-pixel-character-craft/
 │   ├── MANNEQUIN_CATALOG.json
 │   ├── {chibi_32,cozy_48,studio_64,heroic_128}/{iso8,topdown4}/
 │   ├── side_chibi_64/side2/       # 🆕 V2 2D Side-Scroller Chibi (idle/walk/run/jump + 1x4 cards + idle guide)
-│   └── actions/                   # 46 templates, cards, meta/ tracks, layers/ props and composites/
+│   └── actions/                   # 47 templates, cards, meta/ tracks, layers/ props and composites/
 ├── references/
 │   ├── prompt-templates.md        # Restyle, 2x4 / h0-h1, V2 side2 S1/S2, action & troubleshooting prompts
 │   └── engine-import-guide.md     # Godot 4 / Unity / Phaser 3 / RPG Maker pivot & FPS guide (incl. side2)
